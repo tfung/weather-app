@@ -6,8 +6,8 @@ class TemperatureControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test "should get save" do
-    get temperature_save_url
+  test "should get show_temperature" do
+    get temperature_show_temperature_url
     assert_response :success
   end
 end

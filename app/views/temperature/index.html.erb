@@ -1,7 +1,18 @@
 <div>
   <h1 class="font-bold text-4xl">Temperature</h1>
   
-  <%= form_with url: temperature_save_path, method: :get, local: true do |form| %>
+  <% if @temp.present? %>
+    <div class="bg-white shadow-md rounded-lg p-6 max-w-md mt-4">
+      <div class="text-6xl font-bold text-blue-600 mb-2">
+        <%= @temp %><%= @temp_unit %>
+      </div>
+      <div class="text-sm text-gray-600">
+        As of <%= @temp_at_time %>
+      </div>
+    </div>
+  <% end %>
+  
+  <%= form_with url: temperature_show_temperature_path, method: :get, local: true do |form| %>
     <div class="mt-4">
       <%= form.label :zip_code, "Zip Code:", class: "block text-sm font-medium text-gray-700" %>
       <%= form.text_field :zip_code, 
