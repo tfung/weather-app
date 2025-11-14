@@ -1,0 +1,17 @@
+<div>
+  <h1 class="font-bold text-4xl">Temperature</h1>
+  
+  <%= form_with url: temperature_save_path, method: :get, local: true do |form| %>
+    <div class="mt-4">
+      <%= form.label :zip_code, "Zip Code:", class: "block text-sm font-medium text-gray-700" %>
+      <%= form.text_field :zip_code, 
+          placeholder: "Enter zip code", 
+          class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm",
+          required: true %>
+    </div>
+    
+    <div class="mt-4">
+      <%= form.submit "Submit", class: "px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600" %>
+    </div>
+  <% end %>
+</div>
