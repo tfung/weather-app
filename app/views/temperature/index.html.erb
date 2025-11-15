@@ -1,44 +1,62 @@
-<div>
-  <h1 class="font-bold text-4xl">Temperature</h1>
-  
+<div class="w-full max-w-2xl mx-auto">
+  <div class="text-center mb-8">
+    <h1 class="font-bold text-4xl text-gray-900 mb-2">Temperature by Address</h1>
+    <p class="text-gray-600">Enter an address to get the current temperature</p>
+  </div>
+
   <% if @temp.present? %>
-    <div class="bg-white shadow-md rounded-lg p-6 max-w-md mt-4">
-      <div class="text-6xl font-bold text-blue-600 mb-2">
-        <%= @temp %><%= @temp_unit %>
-      </div>
-      <div class="text-sm text-gray-600">
-        As of <%= @temp_at_time.strftime("%b %d, %Y at %I:%M %p %z") %>
+    <div class="bg-white shadow-lg rounded-xl p-8 mb-8 border border-gray-100">
+      <div class="text-center">
+        <div class="text-7xl font-bold text-blue-600 mb-3">
+          <%= @temp %><span class="text-4xl"><%= @temp_unit %></span>
+        </div>
+        <div class="text-sm text-gray-500 mt-2">
+          As of <%= @temp_at_time.strftime("%b %d, %Y at %I:%M %p %z") %>
+        </div>
+        <% if @cache_hit %>
+          <div class="text-xs text-green-600 mt-2 font-medium">
+            Cache hit
+          </div>
+        <% else %>
+          <div class="text-xs text-orange-600 mt-2 font-medium">
+            Cache miss
+          </div>
+        <% end %>
       </div>
     </div>
   <% end %>
-  
-  <%= form_with url: temperature_show_temperature_path, method: :get, local: true do |form| %>
-    <div class="mt-4">
-      <%= form.label :address, "Address:", class: "block text-sm font-medium text-gray-700" %>
-      <%= form.text_field :address, 
-          placeholder: "Enter street address", 
-          class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm",
-          required: true %>
-    </div>
-    
-    <div class="mt-4">
-      <%= form.label :city, "City:", class: "block text-sm font-medium text-gray-700" %>
-      <%= form.text_field :city, 
-          placeholder: "Enter city", 
-          class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm",
-          required: true %>
-    </div>
-    
-    <div class="mt-4">
-      <%= form.label :state, "State:", class: "block text-sm font-medium text-gray-700" %>
-      <%= form.text_field :state, 
-          placeholder: "Enter state (e.g., CA, NY, DC)", 
-          class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm",
-          required: true %>
-    </div>
-    
-    <div class="mt-4">
-      <%= form.submit "Submit", class: "px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600" %>
-    </div>
-  <% end %>
+
+  <div class="bg-white shadow-lg rounded-xl p-8 border border-gray-100">
+    <%= form_with url: temperature_show_temperature_path, method: :get, local: true, class: "space-y-6" do |form| %>
+      <div>
+        <%= form.label :address, "Street Address", class: "block text-sm font-semibold text-gray-700 mb-2" %>
+        <%= form.text_field :address,
+            placeholder: "Enter street address",
+            class: "w-full px-4 py-3 rounded-lg border border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition-colors sm:text-sm",
+            required: true %>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <div>
+          <%= form.label :city, "City", class: "block text-sm font-semibold text-gray-700 mb-2" %>
+          <%= form.text_field :city,
+              placeholder: "Enter city",
+              class: "w-full px-4 py-3 rounded-lg border border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition-colors sm:text-sm",
+              required: true %>
+        </div>
+
+        <div>
+          <%= form.label :state, "State", class: "block text-sm font-semibold text-gray-700 mb-2" %>
+          <%= form.text_field :state,
+              placeholder: "e.g., CA, NY, DC",
+              class: "w-full px-4 py-3 rounded-lg border border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition-colors sm:text-sm",
+              required: true %>
+        </div>
+      </div>
+
+      <div class="pt-2">
+        <%= form.submit "Get Temperature", class: "w-full px-6 py-3 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors shadow-sm" %>
+      </div>
+    <% end %>
+  </div>
 </div>

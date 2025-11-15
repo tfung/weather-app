@@ -16,6 +16,7 @@ class TemperatureController < ApplicationController
       @temp_at_time = DateTime.parse(temperature.dig("time")+temperature.dig("timezone"))
       @temp = temperature.dig("temperature")
       @temp_unit = temperature.dig("temperature_unit")
+      @cache_hit = temperature.dig("cache_hit")
     end
   end
 
@@ -68,9 +69,14 @@ class TemperatureController < ApplicationController
     long = geocode_response[:long]
     zip_code = geocode_response[:zip_code]
 
-    Rails.cache.fetch("Temperature::#{zip_code}", expires_in: 1.seconds) do
+    cache_hit = true
+    temperature = Rails.cache.fetch("Temperature::#{zip_code}", expires_in: 1.seconds) do
+      cache_hit = false
       fetch_temperature_by_lat_long(lat, long)
     end
+    temperature["cache_hit"] = cache_hit
+
+    temperature
   rescue => e
     Rails.logger.error "fetch_temperature error: #{e.message}"
     
