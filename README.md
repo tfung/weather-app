@@ -1,24 +1,39 @@
-# README
+# Temperature By Address App
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+This application when provided an address, city and state will provide the current temperature of the location.
 
-Things you may want to cover:
+## Demo
 
-* Ruby version
+TBD
 
-* System dependencies
+## Sequence Diagram
 
-* Configuration
+```mermaid
 
-* Database creation
+sequenceDiagram
+    actor user
 
-* Database initialization
+    user ->>+ TemperatureService: 
+    TemperatureService ->>+ GeoCodingService: street, city, state
+    GeoCodingService -->>- TemperatureService: lat, long, zip_code
 
-* How to run the test suite
+    TemperatureService ->>+ WeatherForcastingService: lat, long
+    WeatherForcastingService -->>- TemperatureService: temperature
 
-* Services (job queues, cache servers, search engines, etc.)
+    TemperatureService -->>- user: rendered page
 
-* Deployment instructions
+```
 
-* ...
+
+## API Providers
+
+| Base Api Endpoint | Description |
+|-------------------|-------------|
+| [https://geocoding.geo.census.gov/geocoder/locations/address](https://geocoding.geo.census.gov/geocoder/Geocoding_Services_API.html) | "Returns a lat & long when provided a valid US address |
+| [https://api.open-meteo.com/v1/forecast](https://open-meteo.com/en/docs) | "Provides the weather forecast for the provided lat & long of the location |
+
+## Future Improvements
+- Provide weather forecast data beyond the US
+- Provide a weekly forecast
+- Allow more configurability to return extended forecast data
+- Provide auxillary information such as wind chill, snow, and fog
