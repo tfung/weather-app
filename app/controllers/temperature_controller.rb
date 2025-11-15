@@ -17,6 +17,8 @@ class TemperatureController < ApplicationController
       @temp = temperature.dig("temperature")
       @temp_unit = temperature.dig("temperature_unit")
       @cache_hit = temperature.dig("cache_hit")
+      @min_temp = temperature.dig("min")
+      @max_temp = temperature.dig("max")
     end
   end
 
@@ -24,6 +26,7 @@ class TemperatureController < ApplicationController
     @address = params[:address]
     @city = params[:city]
     @state = params[:state]
+    @temperature_unit = params[:temperature_unit]
     
     address_param_error = validate_params
     if address_param_error
@@ -55,12 +58,16 @@ class TemperatureController < ApplicationController
     unless @state.present?
       return "Please enter a state"
     end
+
+    unless @temperature_unit.present?
+      return "Please select a temperature unit"
+    end
     
     nil
   end
 
   def fetch_temperature
-    geocode_response = fetch_geocode_data(@address, @city, @state)
+    geocode_response = fetch_geocode_data
     unless geocode_response
       raise InvalidAddressError, "Invalid address provided to be geocoded"
     end
@@ -70,7 +77,7 @@ class TemperatureController < ApplicationController
     zip_code = geocode_response[:zip_code]
 
     cache_hit = true
-    temperature = Rails.cache.fetch("Temperature::#{zip_code}", expires_in: 1.seconds) do
+    temperature = Rails.cache.fetch("Temperature::#{zip_code}", expires_in: 30.minutes) do
       cache_hit = false
       fetch_temperature_by_lat_long(lat, long)
     end
@@ -102,12 +109,16 @@ class TemperatureController < ApplicationController
     raise
   end
 
-  def fetch_geocode_data(street, city, state)
-    encoded_street = URI.encode_www_form_component(street)
-    encoded_city = URI.encode_www_form_component(city)
-    encoded_state = URI.encode_www_form_component(state)
-    
-    uri = URI("#{GEOCODE_API_URL}?street=#{encoded_street}&city=#{encoded_city}&state=#{encoded_state}&benchmark=4&format=json")
+  def fetch_geocode_data
+    params = {
+      street: @address,
+      city: @city,
+      state: @state,
+      benchmark: 4,
+      format: "json"
+    }
+
+    uri = URI("#{GEOCODE_API_URL}?#{URI.encode_www_form(params)}")
     client_response = http_client(uri)
     data = JSON.parse(client_response.body)
 
@@ -127,7 +138,16 @@ class TemperatureController < ApplicationController
   end
 
   def fetch_temperature_by_lat_long(lat, long)
-    uri = URI("#{WEATHER_FORECAST_API_URL}?latitude=#{lat}&longitude=#{long}&current_weather=true")
+    params = {
+      latitude: lat,
+      longitude: long,
+      current_weather: true,
+      # Maximum and minimum daily air temperature at 2 meters above ground
+      daily: "temperature_2m_max,temperature_2m_min",
+      temperature_unit: @temperature_unit
+    }
+    
+    uri = URI("#{WEATHER_FORECAST_API_URL}?#{URI.encode_www_form(params)}")
     
     client_response = http_client(uri)
     data = JSON.parse(client_response.body)
@@ -136,7 +156,9 @@ class TemperatureController < ApplicationController
       time: data.dig("current_weather", "time"),
       timezone: data.dig("timezone"),
       temperature: data.dig("current_weather", "temperature"),
-      temperature_unit: data.dig("current_weather_units", "temperature")
+      temperature_unit: data.dig("current_weather_units", "temperature"),
+      min: data.dig("daily", "temperature_2m_min", 0),
+      max: data.dig("daily", "temperature_2m_max", 0)
     }
   rescue => e
     Rails.logger.error "Weather points error: #{e.message}"
