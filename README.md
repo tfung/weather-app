@@ -2,9 +2,23 @@
 
 This application when provided an address, city and state will provide the current temperature of the location.
 
+## To install
+
+```
+git clone git@github.com:tfung/weather-app.git
+cd weather-app
+bundle install
+bin/rails tailwindcss:build
+```
+
+## To run
+```
+bin/rails s
+```
+
 ## Demo
 
-TBD
+[Demo Video](https://drive.google.com/file/d/1kFK-ZNUYLdl0HNFhz84wcNXO-CKLQgDm/view?usp=sharing)
 
 ## Sequence Diagram
 
@@ -17,8 +31,10 @@ sequenceDiagram
     TemperatureService ->>+ GeoCodingService: street, city, state
     GeoCodingService -->>- TemperatureService: lat, long, zip_code
 
-    TemperatureService ->>+ WeatherForcastingService: lat, long
-    WeatherForcastingService -->>- TemperatureService: temperature
+    alt if zip_code_cache_miss
+        TemperatureService ->>+ WeatherForcastingService: lat, long
+        WeatherForcastingService -->>- TemperatureService: temperature
+    end
 
     TemperatureService -->>- user: rendered page
 
@@ -37,3 +53,4 @@ sequenceDiagram
 - Provide a weekly forecast
 - Allow more configurability to return extended forecast data
 - Provide auxillary information such as wind chill, snow, and fog
+- Cache geocoding service with input parameters
